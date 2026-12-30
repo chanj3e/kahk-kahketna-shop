@@ -1,5 +1,7 @@
 # كحكتك كحكتنا — Kahk Kahketna
 
+## What it is
+
 A one-page Arabic (RTL) online shop for a home bakery in Kafr El-Sheikh, Egypt.
 
 Customers browse four products (كحك، كحك ملبن، بسكوت، غريبة وبيتي فور), pick a weight, and the
@@ -19,24 +21,30 @@ sends a push notification to his phone the moment an order arrives.
 | Alerts | Web Push with VAPID + a service worker (`/sw.js`), plus in-page beeps and vibration. |
 | Hosting used | Site on a static host, API on Cloudflare Workers. Either side can move anywhere. |
 
-## Layout
+## File map
 
 ```
-index.html, styles.css, app.js, config.js   the shop
-assets/                                     photos and videos from the bakery
-fonts/                                      Amiri + Almarai, self-hosted woff2
-worker/worker.js                            API: create order, login, list, status, transfer photo, push
-worker/admin.html                           the dashboard page (served by the Worker)
-worker/schema.sql                           D1 tables
-worker/wrangler.toml                        Worker config
-worker/deploy.sh                            one-shot deploy script
-social/                                     Instagram/Facebook post + story templates (HTML → PNG)
+site/                 what the browser gets; upload this folder to the static host
+site/index.html       the shop page
+site/styles.css       the design, mobile-first RTL
+site/app.js           cart, discount, checkout, payment screens
+site/config.js        prices, WhatsApp number, API address
+site/assets/          photos and videos from the bakery
+site/fonts/           Amiri + Almarai, self-hosted woff2
+worker/               the API and the dashboard, deployed to Cloudflare as one unit
+worker/worker.js      create order, login, list, status, transfer photo, push
+worker/admin.html     the dashboard page the Worker serves
+worker/schema.sql     D1 tables
+worker/wrangler.toml  Worker config
+worker/deploy.sh      one-shot deploy script
+worker/README.md      how to deploy the Worker
+social/               Instagram/Facebook post and story templates (HTML to PNG)
 ```
 
 ## Run the shop locally
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory site
 # open http://localhost:8000
 ```
 
