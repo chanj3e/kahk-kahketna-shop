@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120C08">
+<meta name="robots" content="noindex,nofollow">
+<title>طلبات كحكتك كحكتنا</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23120C08'/%3E%3Cpath d='M24 9c8.8 0 15 6.2 15 14.2V33a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V23.2C9 15.2 15.2 9 24 9Z' fill='none' stroke='%23C99A50' stroke-width='2.2'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#120C08;--ink2:#1B120C;--cream:#F8EFE2;--dim:#C9B9A5;--gold:#C99A50;--goldl:#E7C98F;--line:rgba(201,154,80,.24);--ok:#4F9D69;--bad:#B4543A}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--cream);font-family:system-ui,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:40px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+/* login */
+.login{min-height:100svh;display:grid;place-items:center;padding:24px}
+.lg-card{width:100%;max-width:360px;border:1px solid var(--line);border-radius:20px;padding:26px 20px;background:rgba(27,18,12,.7);text-align:center}
+.lg-brand{font-size:26px;font-weight:700;margin-bottom:4px}
+.lg-brand em{font-style:normal;color:var(--goldl)}
+.lg-card p{color:var(--dim);font-size:13px;margin-bottom:20px}
+.lg-card input{width:100%;background:rgba(18,12,8,.8);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--cream);font-size:16px;text-align:center;margin-bottom:12px}
+.lg-card input:focus{outline:none;border-color:var(--gold)}
+.lg-card button{width:100%;min-height:50px;border-radius:12px;font-weight:700;color:#221408;background:linear-gradient(135deg,var(--goldl),var(--gold))}
+.lg-err{color:#E4916F;font-size:12.5px;margin-top:12px}
+
+/* app */
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 14px;
+  background:rgba(18,12,8,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header b{font-size:17px}
+.badge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;
+  font-size:12px;font-weight:700;background:var(--gold);color:#221408}
+.badge.zero{background:rgba(201,154,80,.18);color:var(--goldl)}
+header .acts{margin-inline-start:auto;display:flex;gap:6px}
+header .acts button{font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--dim)}
+.tabs{position:sticky;top:61px;z-index:9;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;
+  background:rgba(18,12,8,.96);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tabs button.on{background:rgba(201,154,80,.16);border-color:var(--gold);color:var(--goldl);font-weight:700}
+main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-width:720px;margin-inline:auto}
+.empty{text-align:center;color:var(--dim);font-size:13.5px;padding:40px 10px}
+.card{border:1px solid var(--line);border-radius:16px;background:rgba(27,18,12,.62);padding:13px}
+.card.fresh{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,154,80,.3),0 10px 30px rgba(0,0,0,.4)}
+.c-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.c-code{font-weight:700;font-size:14px;color:var(--goldl)}
+.c-time{font-size:11.5px;color:var(--dim)}
+.st{margin-inline-start:auto;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:700}
+.st-new{background:rgba(201,154,80,.2);color:var(--goldl)}
+.st-accepted{background:rgba(79,157,105,.2);color:#8FD3A5}
+.st-rejected{background:rgba(180,84,58,.22);color:#E4916F}
+.st-done{background:rgba(201,185,165,.16);color:var(--dim)}
+.c-cust{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.c-cust b{font-size:15px}
+.c-phone{font-size:13px;color:var(--goldl);text-decoration:none;direction:ltr}
+.c-addr{font-size:12.5px;color:var(--dim);line-height:1.7;margin-top:5px}
+.c-note{font-size:12px;color:var(--gold);margin-top:5px}
+.c-items{list-style:none;margin:10px 0 0;padding:9px 0 0;border-top:1px dashed rgba(201,154,80,.25);display:flex;flex-direction:column;gap:5px}
+.c-items li{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.c-items li span{color:var(--dim);font-size:12px}
+.c-sums{margin-top:9px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.c-sums div{display:flex;justify-content:space-between;color:var(--dim)}
+.c-sums .d{color:var(--goldl)}
+.c-sums .t{color:var(--cream);font-weight:700;font-size:14.5px;padding-top:5px;border-top:1px solid var(--line)}
+.c-pay{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.c-pay .pl{font-size:12.5px;padding:5px 11px;border-radius:999px;background:rgba(201,154,80,.12);border:1px solid var(--line);color:var(--goldl)}
+.shot-thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#0B0705}
+.shot-open{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--gold);border-bottom:1px dashed rgba(201,154,80,.4);padding-bottom:1px}
+.c-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.c-acts button{flex:1;min-width:96px;min-height:44px;border-radius:12px;font-weight:700;font-size:13.5px}
+.b-accept{background:linear-gradient(135deg,var(--goldl),var(--gold));color:#221408}
+.b-reject{border:1px solid rgba(180,84,58,.6);color:#E4916F}
+.b-done{background:rgba(79,157,105,.18);border:1px solid rgba(79,157,105,.5);color:#8FD3A5}
+.b-undo{border:1px solid var(--line);color:var(--dim);font-size:12.5px}
+.fee{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fee label{font-size:12px;color:var(--dim);white-space:nowrap}
+.fee input{flex:1;min-width:0;background:rgba(18,12,8,.8);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--cream);font-size:14px}
+.fee button{font-size:12.5px;padding:9px 13px;border-radius:10px;border:1px solid var(--line);color:var(--goldl)}
+.toast{position:fixed;inset-inline:16px;bottom:18px;z-index:30;padding:11px 14px;border-radius:12px;font-size:13px;text-align:center;
+  background:#2A1B10;border:1px solid var(--gold);color:var(--goldl);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.toast.bad{background:#3A1B12;border-color:#C4623F;color:#F3D2C4}
+.bellbar,.bellok{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 12px 0;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5}
+.bellbar{background:rgba(201,154,80,.14);border:1px solid rgba(201,154,80,.4);color:#F0DFC4}
+.bellok{background:rgba(60,120,80,.16);border:1px solid rgba(90,170,120,.4);color:#D9F0DE}
+.bellbar button,.bellok button{flex:0 0 auto;background:var(--gold);color:#20140c;border:0;border-radius:10px;padding:8px 12px;font-family:inherit;font-size:13px;font-weight:700}
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(6,4,3,.94);display:grid;place-items:center;padding:16px}
+.lightbox img{max-width:100%;max-height:86vh;border-radius:14px;border:1px solid var(--line)}
+.lightbox button{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;background:rgba(201,154,80,.2);color:var(--goldl);font-size:18px}
+@media (min-width:760px){ .c-acts button{flex:0 1 auto;min-width:130px} }
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="lg-card">
+    <div class="lg-brand">كحكتك <em>كحكتنا</em></div>
+    <p>داشبورد الطلبات</p>
+    <input id="pw" type="password" placeholder="الباسورد" dir="ltr" autocomplete="current-password">
+    <button id="lgBtn" type="button">دخول</button>
+    <p class="lg-err" id="lgErr" hidden></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <b>الطلبات</b>
+    <span class="badge zero" id="newCount">0</span>
+    <div class="acts">
+      <button id="bell" type="button">التنبيه</button>
+      <button id="refresh" type="button">تحديث</button>
+      <button id="logout" type="button">خروج</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="new" class="on" type="button">جديد</button>
+    <button data-tab="accepted" type="button">مقبول</button>
+    <button data-tab="done" type="button">تم التسليم</button>
+    <button data-tab="rejected" type="button">مرفوض</button>
+    <button data-tab="all" type="button">الكل</button>
+  </nav>
+  <div id="bellBar" class="bellbar" hidden>
+    <span>التنبيهات مقفولة — الداشبورد مش هيرن لما يجي طلب.</span>
+    <button id="bellOn" type="button">شغّل التنبيهات</button>
+  </div>
+  <div id="bellOk" class="bellok" hidden>
+    <span>التنبيهات شغالة على الجهاز ده ✓</span>
+    <button id="bellTest" type="button">جرّب التنبيه</button>
+  </div>
+  <main id="list"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var API = "";
+  var state = { tab: "new", orders: [], counts: {}, loadedOnce: false, lastNewIds: {}, timer: null };
+  var $ = function (s) { return document.querySelector(s); };
+
+  function money(n) { return (Math.round(Number(n) * 100) / 100).toString(); }
+  function timeOf(ts) {
+    var d = new Date(ts);
+    var opts = { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" };
+    return d.toLocaleString("ar-EG", opts);
+  }
+  function toast(msg, bad) {
+    var t = document.createElement("div");
+    t.className = "toast" + (bad ? " bad" : "");
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+  var AC = null;
+  function unlockAudio() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!AC) AC = new Ctx();
+      if (AC.state === "suspended") AC.resume();
+    } catch (e) {}
+  }
+  function ping(t0, freq, dur) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function beep() {
+    try {
+      unlockAudio();
+      if (!AC) return;
+      var t = AC.currentTime + 0.02;
+      ping(t, 880, 0.18);
+      ping(t + 0.24, 1180, 0.18);
+      ping(t + 0.48, 1480, 0.30);
+      if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 500]);
+    } catch (e) {}
+  }
+  function localNotify() {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      if (!document.hidden) return;
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          reg.showNotification("طلب جديد — كحكتنا", {
+            body: "فيه طلب جديد مستني الرد",
+            tag: "kahk-order", renotify: true, requireInteraction: true,
+            vibrate: [300, 120, 300, 120, 500], dir: "rtl", lang: "ar",
+            data: { url: "/admin" }
+          });
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- التنبيهات (Web Push) ---------- */
+  function b64ToU8(b64) {
+    var pad = "=".repeat((4 - (b64.length % 4)) % 4);
+    var s = (b64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function paintBell(on) {
+    $("#bellBar").hidden = !!on;
+    $("#bellOk").hidden = !on;
+    $("#bell").textContent = on ? "التنبيه شغال" : "التنبيه";
+  }
+  function currentSub() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return null;
+      return reg.pushManager.getSubscription();
+    }).catch(function () { return null; });
+  }
+  function enableBell() {
+    unlockAudio();
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      toast("المتصفح ده مش بيدعم التنبيهات", true); return;
+    }
+    if (!("Notification" in window)) { toast("المتصفح مش بيدعم الإشعارات", true); return; }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== "granted") { toast("لازم تسمح بالإشعارات", true); return; }
+      return fetch(API + "/api/push/key").then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.key) throw new Error("no key");
+        return navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (sub) {
+            if (sub) return sub;
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(j.key) });
+          });
+        }).then(function (sub) {
+          return fetch(API + "/api/push/sub", {
+            method: "POST", headers: { "content-type": "application/json" },
+            credentials: "include", body: JSON.stringify({ endpoint: sub.endpoint })
+          }).then(function (r) { return r.json(); });
+        }).then(function (res) {
+          paintBell(true);
+          toast("التنبيهات شغالة");
+          return res;
+        });
+      });
+    }).catch(function (e) { toast("مقدرناش نشغّل التنبيهات: " + (e && e.message ? e.message : ""), true); });
+  }
+  function testBell() {
+    unlockAudio();
+    fetch(API + "/api/push/test", { method: "POST", credentials: "include" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var n = j && j.result ? (j.result.sent || 0) : 0;
+        toast(n ? "اتبعت تنبيه تجريبي" : "مفيش جهاز متسجل", !n);
+      })
+      .catch(function () { toast("مقدرناش نبعت", true); });
+  }
+
+  function showLogin() { $("#app").hidden = true; $("#login").hidden = false; }
+  function showApp() { $("#login").hidden = true; $("#app").hidden = false; }
+
+  function login() {
+    var pw = $("#pw").value;
+    $("#lgErr").hidden = true;
+    fetch(API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: pw }), credentials: "include" })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j, s: r.status }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          $("#lgErr").textContent = res.s === 429 ? "محاولات كتير. استنى شوية وجرب تاني." : "الباسورد غلط";
+          $("#lgErr").hidden = false;
+          return;
+        }
+        $("#pw").value = "";
+        showApp();
+        load(true);
+      })
+      .catch(function () { $("#lgErr").textContent = "مشكلة في الاتصال"; $("#lgErr").hidden = false; });
+  }
+
+  function load(first) {
+    fetch(API + "/api/orders?status=" + state.tab, { credentials: "include" })
+      .then(function (r) {
+        if (r.status === 401) { showLogin(); throw new Error("auth"); }
+        return r.json();
+      })
+      .then(function (j) {
+        var incoming = j.orders || [];
+        var counts = {};
+        (j.counts || []).forEach(function (c) { counts[c.status] = c.n; });
+        state.counts = counts;
+        var pending = counts["new"] || 0;
+        $("#newCount").textContent = pending;
+        $("#newCount").className = "badge" + (pending ? "" : " zero");
+
+        var fresh = {};
+        if (state.loadedOnce) {
+          incoming.forEach(function (o) {
+            if (o.status === "new" && !state.lastNewIds[o.id]) fresh[o.id] = true;
+          });
+          if (Object.keys(fresh).length) { beep(); localNotify(); toast("طلب جديد وصل"); }
+        }
+        state.lastNewIds = {};
+        incoming.forEach(function (o) { if (o.status === "new") state.lastNewIds[o.id] = true; });
+        state.orders = incoming;
+        state.fresh = fresh;
+        state.loadedOnce = true;
+        render();
+      })
+      .catch(function () {});
+  }
+
+  function render() {
+    var list = $("#list");
+    if (!state.orders.length) {
+      list.innerHTML = '<p class="empty">مفيش طلبات هنا دلوقتي.</p>';
+      return;
+    }
+    list.innerHTML = state.orders.map(function (o) {
+      var items = [];
+      try { items = JSON.parse(o.items) || []; } catch (e) {}
+      var stTxt = { new: "جديد", accepted: "مقبول", rejected: "مرفوض", done: "تم التسليم" }[o.status] || o.status;
+      var rows = items.map(function (i) {
+        return "<li><span>" + esc(i.name) + " — " + esc(i.label) + " × " + i.qty + "</span><b>" + money(i.line) + " ج</b></li>";
+      }).join("");
+      var sums = "";
+      if (o.pct) {
+        sums += "<div><span>قبل الخصم</span><span>" + money(o.subtotal) + " ج</span></div>";
+        sums += '<div class="d"><span>خصم ' + o.pct + "٪</span><span>− " + money(o.discount) + " ج</span></div>";
+      }
+      sums += "<div><span>الوزن</span><span>" + money(o.weight) + " كيلو</span></div>";
+      sums += '<div class="t"><span>الإجمالي' + (o.fee ? " + توصيل" : "") + "</span><span>" + money(Number(o.total) + Number(o.fee || 0)) + " ج</span></div>";
+
+      var shot = o.hasShot ? '<a class="shot-open" href="#" data-shot="' + o.id + '">صورة التحويل</a>' : "";
+      var acts = "";
+      if (o.status === "new") {
+        acts = '<button class="b-accept" type="button" data-act="accepted" data-id="' + o.id + '">قبول الطلب</button>' +
+               '<button class="b-reject" type="button" data-act="rejected" data-id="' + o.id + '">رفض</button>';
+      } else if (o.status === "accepted") {
+        acts = '<button class="b-done" type="button" data-act="done" data-id="' + o.id + '">تم التسليم</button>' +
+               '<button class="b-undo" type="button" data-act="new" data-id="' + o.id + '">رجّعه جديد</button>';
+      } else if (o.status === "rejected") {
+        acts = '<button class="b-undo" type="button" data-act="new" data-id="' + o.id + '">رجّعه جديد</button>';
+      } else {
+        acts = '<button class="b-undo" type="button" data-act="accepted" data-id="' + o.id + '">رجّعه مقبول</button>';
+      }
+      var feeRow = '<div class="fee"><label>توصيل</label><input type="number" inputmode="decimal" min="0" step="1" value="' + (o.fee || "") + '" placeholder="0" data-fee="' + o.id + '"><button type="button" data-savefee="' + o.id + '">حفظ</button></div>';
+
+      return '<article class="card' + (state.fresh && state.fresh[o.id] ? " fresh" : "") + '">' +
+        '<div class="c-top"><span class="c-code">#' + esc(o.code) + '</span><span class="c-time">' + timeOf(o.ts) + '</span>' +
+        '<span class="st st-' + o.status + '">' + stTxt + "</span></div>" +
+        '<div class="c-cust"><b>' + esc(o.name) + "</b>" +
+        '<a class="c-phone" href="tel:' + esc(o.phone) + '">' + esc(o.phone) + "</a></div>" +
+        '<p class="c-addr">' + esc(o.address) + "</p>" +
+        (o.notes ? '<p class="c-note">ملاحظات: ' + esc(o.notes) + "</p>" : "") +
+        '<ul class="c-items">' + rows + "</ul>" +
+        '<div class="c-sums">' + sums + "</div>" +
+        '<div class="c-pay"><span class="pl">' + esc(o.payment_label || o.payment) + "</span>" +
+          '<a class="shot-open" href="https://wa.me/2' + esc(String(o.phone).replace(/^0/, "")) + '" target="_blank" rel="noopener">واتساب العميل</a>' +
+          shot + "</div>" +
+        feeRow +
+        '<div class="c-acts">' + acts + "</div>" +
+        "</article>";
+    }).join("");
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function setStatus(id, status, fee) {
+    var body = { status: status };
+    if (typeof fee === "number") body.fee = fee;
+    fetch(API + "/api/orders/" + id + "/status", {
+      method: "POST", headers: { "content-type": "application/json" }, credentials: "include", body: JSON.stringify(body)
+    }).then(function (r) {
+      if (r.status === 401) { showLogin(); return; }
+      return r.json().then(function () { load(false); toast("اتحفظ"); });
+    }).catch(function () { toast("مشكلة في الاتصال", true); });
+  }
+
+  $("#lgBtn").addEventListener("click", login);
+  $("#pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+  $("#refresh").addEventListener("click", function () { load(false); });
+  $("#logout").addEventListener("click", function () {
+    fetch(API + "/api/logout", { method: "POST", credentials: "include" }).then(function () { showLogin(); });
+  });
+  $("#tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tab]");
+    if (!b) return;
+    state.tab = b.getAttribute("data-tab");
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (x) { x.classList.toggle("on", x === b); });
+    load(false);
+  });
+  $("#list").addEventListener("click", function (e) {
+    var act = e.target.closest("[data-act]");
+    if (act) { setStatus(act.getAttribute("data-id"), act.getAttribute("data-act")); return; }
+    var save = e.target.closest("[data-savefee]");
+    if (save) {
+      var id = save.getAttribute("data-savefee");
+      var inp = document.querySelector('[data-fee="' + id + '"]');
+      var o = state.orders.filter(function (x) { return x.id === id; })[0];
+      setStatus(id, o ? o.status : "accepted", Number(inp.value || 0));
+      return;
+    }
+    var shot = e.target.closest("[data-shot]");
+    if (shot) {
+      e.preventDefault();
+      fetch(API + "/api/orders/" + shot.getAttribute("data-shot") + "/shot", { credentials: "include" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j.shot) { toast("مفيش صورة", true); return; }
+          var box = document.createElement("div");
+          box.className = "lightbox";
+          box.innerHTML = '<button type="button" aria-label="قفل">✕</button><img alt="صورة التحويل">';
+          box.querySelector("img").src = j.shot;
+          box.addEventListener("click", function () { box.remove(); });
+          document.body.appendChild(box);
+        });
+    }
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !$("#app").hidden) load(false);
+  });
+
+  // جرّب الجلسة الأولى
+  fetch(API + "/api/orders?status=new", { credentials: "include" })
+    .then(function (r) {
+      if (r.status === 401) { showLogin(); return; }
+      showApp(); load(true);
+    })
+    .catch(function () { showLogin(); });
+
+  $("#bell").addEventListener("click", function () { enableBell(); });
+  $("#bellOn").addEventListener("click", function () { enableBell(); });
+  $("#bellTest").addEventListener("click", function () { testBell(); });
+  document.addEventListener("click", function () { unlockAudio(); }, { once: true });
+  document.addEventListener("touchstart", function () { unlockAudio(); }, { once: true });
+
+  // لو التنبيهات متسجلة قبل كده، ورّي الحالة
+  currentSub().then(function (sub) {
+    var granted = ("Notification" in window) && Notification.permission === "granted";
+    paintBell(!!sub && granted);
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+
+  state.timer = setInterval(function () {
+    if (!$("#app").hidden) load(false);
+  }, 20000);
+})();
+</script>
+</body>
+</html>

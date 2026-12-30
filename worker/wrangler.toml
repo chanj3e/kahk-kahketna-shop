@@ -1,0 +1,18 @@
+name = "kahk-orders"
+main = "worker.js"
+compatibility_date = "2025-07-18"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kahk_orders"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ADMIN_USER = "kahk"
+VAPID_PUBLIC = "REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY"
+VAPID_SUB = "mailto:you@example.com"
