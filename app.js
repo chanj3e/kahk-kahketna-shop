@@ -9,13 +9,6 @@
   var arDigits = function (n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
   var STORE = "kahk-cart-v1";
 
-  var ICONS = {
-    kahk: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 9c8.8 0 15 6.2 15 14.2V33a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V23.2C9 15.2 15.2 9 24 9Z"/><path d="M19 12.6V36M24 10.8V37M29 12.6V36"/><path d="M6 42h36"/></svg>',
-    biscuit: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="13" width="32" height="22" rx="7"/><circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none"/><circle cx="24" cy="24" r="1.5" fill="currentColor" stroke="none"/><circle cx="30" cy="20" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="28" r="1.5" fill="currentColor" stroke="none"/><circle cx="30" cy="28" r="1.5" fill="currentColor" stroke="none"/></svg>',
-    ghorayeba: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="22" r="9"/><circle cx="18" cy="22" r="2.6" fill="currentColor" stroke="none"/><rect x="28" y="24" width="13" height="13" rx="3.4"/><path d="M34.5 27.5v6M31.5 30.5h6"/></svg>',
-    malban: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13c-4 0-7 2.6-7 6s3 6 7 6 8 2 8 5-3.6 5-8 5c-6 0-10-2.6-13-6"/><path d="M12 10c4 0 7 1.6 9 4"/><circle cx="34" cy="14" r="3"/></svg>'
-  };
-
   var cart = {};
   try { cart = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { cart = {}; }
   var selected = {};
