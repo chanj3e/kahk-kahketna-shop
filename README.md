@@ -90,5 +90,11 @@ web-push tool and keep the private half in the Worker secret only.
 - Reading orders, changing status and fetching a transfer photo all require the dashboard session
   (HMAC-signed, HttpOnly, Secure cookie, 30 days) and the password is compared on the server with
   a brute-force counter.
+- The session cookie is signed with `SESSION_SECRET`, which has no default. If the secret is missing
+  the Worker refuses every admin request and every login (503) and logs the reason, instead of
+  falling back to a value that is printed in this file. Set it with
+  `npx wrangler secret put SESSION_SECRET`; `deploy.sh` generates a random one for you.
+- CORS answers only the origins in `ALLOWED`; any other origin gets no `access-control-allow-origin`
+  header at all, so the browser blocks the response.
 - This repo contains no secrets, no credentials, no database id, no customer data. `apiUrl` is
   blank and the Cloudflare ids and VAPID keys are placeholders.

@@ -16,3 +16,10 @@ database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 ADMIN_USER = "kahk"
 VAPID_PUBLIC = "REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY"
 VAPID_SUB = "mailto:you@example.com"
+
+# سيcretات لازم تتحط قبل أول استخدام — مش هنا في الملف:
+#   npx wrangler secret put ADMIN_PASSWORD     # باسورد الداشبورد
+#   npx wrangler secret put SESSION_SECRET     # مفتاح توقيع كوكي الأدمن (إلزامي)
+#   npx wrangler secret put VAPID_JWK          # مفتاح الويب بوش (اختياري)
+# لو SESSION_SECRET ناقص، الـ Worker بيرفض كل طلبات الأدمن وكل تسجيل دخول
+# وبيكتب السبب في اللوج — مش بيستخدم أي قيمة افتراضية.

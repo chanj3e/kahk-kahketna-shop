@@ -11,14 +11,19 @@ const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replac
 
 function cors(origin) {
   const ok = ALLOWED.includes(origin);
-  return {
-    "access-control-allow-origin": ok ? origin : ALLOWED[0],
+  const h = {
     "access-control-allow-methods": "GET,POST,OPTIONS",
     "access-control-allow-headers": "content-type",
-    "access-control-allow-credentials": "true",
     "access-control-max-age": "86400",
     vary: "Origin"
   };
+  /* الأوريجن المسموح بس هو اللي بياخد الهيدرين دول. أي أوريجن تاني مبياخدش
+     access-control-allow-origin خالص، فالمتصفح بيرفض الطلب بنفسه. */
+  if (ok) {
+    h["access-control-allow-origin"] = origin;
+    h["access-control-allow-credentials"] = "true";
+  }
+  return h;
 }
 const json = (obj, status = 200, extra = {}) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
@@ -43,13 +48,25 @@ function cookieValue(req, name) {
   }
   return "";
 }
+/* مفتاح توقيع الكوكي. لازم ييجي من سيكرت الـ Worker وبس: مفيش أي قيمة افتراضية،
+   عشان لو النشر نسي `wrangler secret put SESSION_SECRET` الداشبورد يقفل
+   بدل ما يبقى مفتوح لأي حد يعرف نص ثابت في الكود. */
+const SESSION_SECRET_HELP =
+  "kahk-orders: SESSION_SECRET is missing — every admin request is refused. " +
+  "Set it with: npx wrangler secret put SESSION_SECRET";
+function sessionSecret(env) {
+  const s = env && env.SESSION_SECRET;
+  return typeof s === "string" ? s.trim() : "";
+}
 async function authed(req, env) {
+  const secret = sessionSecret(env);
+  if (!secret) { console.error(SESSION_SECRET_HELP); return false; }
   const tok = cookieValue(req, "kahk_admin");
   if (!tok || !tok.includes(".")) return false;
   const [exp, sig] = tok.split(".");
   const n = Number(exp);
   if (!n || n < Date.now()) return false;
-  return eq(sig, await hmac(env.SESSION_SECRET || "dev-secret", "admin:" + exp));
+  return eq(sig, await hmac(secret, "admin:" + exp));
 }
 const setCookie = (val, maxAge) =>
   `kahk_admin=${encodeURIComponent(val)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
@@ -111,6 +128,12 @@ async function login(req, env, h) {
   try { fails = Number(await env.DB.prepare("SELECT count FROM loginfail WHERE k = ?").bind(rlKey).first("count")) || 0; } catch (e) {}
   if (fails >= 12) return json({ error: "too_many" }, 429, h);
 
+  const secret = sessionSecret(env);
+  if (!secret) {
+    console.error(SESSION_SECRET_HELP);
+    return json({ error: "server_config" }, 503, h);
+  }
+
   let body;
   try { body = await req.json(); } catch (e) { return json({ error: "bad_json" }, 400, h); }
   const pass = String(body.password || "");
@@ -122,7 +145,7 @@ async function login(req, env, h) {
   }
   try { await env.DB.prepare("DELETE FROM loginfail WHERE k = ?").bind(rlKey).run(); } catch (e) {}
   const exp = Date.now() + 30 * 24 * 3600 * 1000;
-  const sig = await hmac(env.SESSION_SECRET || "dev-secret", "admin:" + exp);
+  const sig = await hmac(secret, "admin:" + exp);
   return json({ ok: true }, 200, { ...h, "set-cookie": setCookie(exp + "." + sig, 30 * 24 * 3600) });
 }
 
@@ -312,7 +335,9 @@ export default {
       if (url.pathname === "/health") return json({ ok: true }, 200, h);
       return json({ error: "not_found" }, 404, h);
     } catch (e) {
-      return json({ error: "server", detail: String((e && e.message) || e) }, 500, h);
+      /* التفاصيل في اللوج بس — مش في الرد، عشان أخطاء الداتابيز متتسرّبش للعميل */
+      console.error("kahk-orders:", (e && e.stack) || e);
+      return json({ error: "server" }, 500, h);
     }
   }
 };
