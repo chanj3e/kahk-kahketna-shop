@@ -89,6 +89,23 @@ main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-widt
 .lightbox{position:fixed;inset:0;z-index:40;background:rgba(6,4,3,.94);display:grid;place-items:center;padding:16px}
 .lightbox img{max-width:100%;max-height:86vh;border-radius:14px;border:1px solid var(--line)}
 .lightbox button{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;background:rgba(201,154,80,.2);color:var(--goldl);font-size:18px}
+/* تاب الأسعار */
+.pane h2{font-size:15px;color:var(--goldl);margin-bottom:6px}
+.pane .hint{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:10px}
+.prow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(201,154,80,.18)}
+.prow:last-child{border-bottom:0;padding-bottom:0}
+.prow label{flex:1;font-size:13.5px}
+.prow input{width:92px;background:rgba(18,12,8,.8);border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--cream);font-size:15px;text-align:center;direction:ltr}
+.prow input:focus{outline:none;border-color:var(--gold)}
+.prow .unit{font-size:11.5px;color:var(--dim);width:30px;text-align:center}
+.prev{display:flex;flex-direction:column;gap:8px}
+.pv{border:1px solid rgba(201,154,80,.18);border-radius:12px;padding:9px 11px}
+.pv b{display:block;font-size:13.5px;margin-bottom:6px}
+.pv span{display:inline-block;font-size:11.5px;color:var(--dim);margin:0 0 5px 10px;line-height:1.6}
+.pv span em{font-style:normal;color:var(--goldl);font-size:12.5px}
+.savebar{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(to top,var(--ink) 72%,transparent)}
+.savebar button{width:100%;min-height:50px;border-radius:12px;font-weight:700;color:#221408;background:linear-gradient(135deg,var(--goldl),var(--gold))}
+.savebar button[disabled]{opacity:.6}
 @media (min-width:760px){ .c-acts button{flex:0 1 auto;min-width:130px} }
 </style>
 </head>
@@ -120,6 +137,7 @@ main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-widt
     <button data-tab="done" type="button">تم التسليم</button>
     <button data-tab="rejected" type="button">مرفوض</button>
     <button data-tab="all" type="button">الكل</button>
+    <button data-tab="prices" type="button">الأسعار</button>
   </nav>
   <div id="bellBar" class="bellbar" hidden>
     <span>التنبيهات مقفولة — الداشبورد مش هيرن لما يجي طلب.</span>
@@ -130,6 +148,7 @@ main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-widt
     <button id="bellTest" type="button">جرّب التنبيه</button>
   </div>
   <main id="list"></main>
+  <main id="pricing" class="pane" hidden></main>
 </div>
 
 <script>
@@ -381,6 +400,135 @@ main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-widt
     }).catch(function () { toast("مشكلة في الاتصال", true); });
   }
 
+  /* ---------- الأسعار ---------- */
+  var PRICE = { products: [], tiers: [] };
+
+  function arDigits(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; });
+  }
+  function kgLabel(kg) { return arDigits(money(kg)) + " كيلو"; }
+  function pctFor(kg, tiers) {
+    var pct = 0;
+    tiers.forEach(function (t) { if (kg >= t.kg && t.pct > pct) pct = t.pct; });
+    return pct;
+  }
+  function showPrices() {
+    $("#list").hidden = true;
+    $("#pricing").hidden = false;
+    loadPrices();
+  }
+  function showOrders() {
+    $("#pricing").hidden = true;
+    $("#list").hidden = false;
+  }
+
+  function loadPrices() {
+    var box = $("#pricing");
+    box.innerHTML = '<p class="empty">بنجيب الأسعار…</p>';
+    fetch(API + "/api/catalog", { credentials: "include" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("bad");
+        PRICE.products = j.products || [];
+        PRICE.tiers = j.tiers || [];
+        paintPrices();
+      })
+      .catch(function () {
+        box.innerHTML = '<p class="empty">مقدرناش نجيب الأسعار. جرّب «تحديث» تاني.</p>';
+      });
+  }
+
+  function paintPrices() {
+    var rows = PRICE.products.map(function (p) {
+      return '<div class="prow"><label for="pp-' + esc(p.id) + '">' + esc(p.name) + "</label>" +
+        '<input id="pp-' + esc(p.id) + '" type="number" inputmode="decimal" min="1" step="1" data-price="' + esc(p.id) +
+        '" value="' + money(p.pricePerKg) + '"><span class="unit">ج/ك</span></div>';
+    }).join("");
+    var trows = PRICE.tiers.map(function (t) {
+      return '<div class="prow"><label for="tp-' + t.kg + '">' + kgLabel(t.kg) + "</label>" +
+        '<input id="tp-' + t.kg + '" type="number" inputmode="decimal" min="0" max="90" step="1" data-pct="' + t.kg +
+        '" value="' + money(t.pct) + '"><span class="unit">٪</span></div>';
+    }).join("");
+    $("#pricing").innerHTML =
+      '<div class="card"><h2>سعر الكيلو</h2>' +
+        '<p class="hint">غيّر سعر كيلو أي صنف. المتجر بيقرا السعر الجديد أول ما تحفظ.</p>' + rows + "</div>" +
+      '<div class="card"><h2>الخصم لكل وزن</h2>' +
+        '<p class="hint">نسبة الخصم على إجمالي وزن السلة. عدّل وزن لوحده من غير ما تلمس الباقي.</p>' + trows + "</div>" +
+      '<div class="card"><h2>الأسعار اللي العميل هيشوفها</h2>' +
+        '<p class="hint">محسوبة من السعر والخصم اللي فوق، قبل الحفظ.</p>' +
+        '<div class="prev" id="pricePrev"></div></div>' +
+      '<div class="savebar"><button id="savePrices" type="button">حفظ الأسعار</button></div>';
+    paintPreview();
+  }
+
+  function typedPrices() {
+    var out = { products: [], tiers: [] };
+    Array.prototype.forEach.call(document.querySelectorAll("#pricing [data-price]"), function (i) {
+      out.products.push({ id: i.getAttribute("data-price"), pricePerKg: Number(i.value) });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#pricing [data-pct]"), function (i) {
+      out.tiers.push({ kg: Number(i.getAttribute("data-pct")), pct: Number(i.value) });
+    });
+    return out;
+  }
+
+  function paintPreview() {
+    var box = $("#pricePrev");
+    if (!box) return;
+    var cur = typedPrices();
+    box.innerHTML = cur.products.map(function (p) {
+      var base = Number(p.pricePerKg) || 0;
+      var weights = [{ kg: 1, pct: 0 }].concat(cur.tiers.map(function (t) {
+        return { kg: t.kg, pct: pctFor(t.kg, cur.tiers) };
+      }));
+      var chips = weights.map(function (w) {
+        var price = base * w.kg * (1 - w.pct / 100);
+        return "<span>" + kgLabel(w.kg) + " <em>" + money(price) + " ج</em>" +
+          (w.pct ? " (−" + arDigits(money(w.pct)) + "٪)" : "") + "</span>";
+      }).join("");
+      var name = (PRICE.products.filter(function (x) { return x.id === p.id; })[0] || {}).name || p.id;
+      return '<div class="pv"><b>' + esc(name) + "</b>" + chips + "</div>";
+    }).join("");
+  }
+
+  function savePrices() {
+    var cur = typedPrices();
+    if (cur.products.some(function (p) { return !(p.pricePerKg > 0); })) {
+      toast("سعر الكيلو لازم يكون أكبر من صفر", true); return;
+    }
+    if (cur.tiers.some(function (t) { return !(t.pct >= 0) || t.pct > 90; })) {
+      toast("الخصم لازم يكون بين ٠ و ٩٠٪", true); return;
+    }
+    var btn = $("#savePrices");
+    btn.disabled = true;
+    btn.textContent = "بيتحفظ…";
+    fetch(API + "/api/admin/pricing", {
+      method: "POST", headers: { "content-type": "application/json" }, credentials: "include",
+      body: JSON.stringify(cur)
+    }).then(function (r) {
+      if (r.status === 401) { showLogin(); throw new Error("auth"); }
+      return r.json().then(function (j) {
+        if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP " + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      PRICE.products = j.products || PRICE.products;
+      PRICE.tiers = j.tiers || PRICE.tiers;
+      paintPrices();
+      toast("الأسعار اتحفظت");
+    }).catch(function (e) {
+      toast(e && e.message === "auth" ? "الجلسة خلصت، سجّل دخول تاني" : "مقدرناش نحفظ. جرّب تاني", true);
+      if (btn) { btn.disabled = false; btn.textContent = "حفظ الأسعار"; }
+    });
+  }
+
+  $("#pricing").addEventListener("input", function (e) {
+    if (e.target.closest("[data-price],[data-pct]")) paintPreview();
+  });
+  $("#pricing").addEventListener("click", function (e) {
+    if (e.target.closest("#savePrices")) savePrices();
+  });
+
   $("#lgBtn").addEventListener("click", login);
   $("#pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
   $("#refresh").addEventListener("click", function () { load(false); });
@@ -390,8 +538,11 @@ main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-widt
   $("#tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-tab]");
     if (!b) return;
-    state.tab = b.getAttribute("data-tab");
+    var tab = b.getAttribute("data-tab");
     Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (x) { x.classList.toggle("on", x === b); });
+    if (tab === "prices") { showPrices(); return; }
+    state.tab = tab;
+    showOrders();
     load(false);
   });
   $("#list").addEventListener("click", function (e) {
@@ -448,7 +599,7 @@ main{padding:12px 12px 30px;display:flex;flex-direction:column;gap:11px;max-widt
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
 
   state.timer = setInterval(function () {
-    if (!$("#app").hidden) load(false);
+    if (!$("#app").hidden && $("#pricing").hidden) load(false);
   }, 20000);
 })();
 </script>
