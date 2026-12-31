@@ -10,11 +10,12 @@ fallthrough = true
 [[d1_databases]]
 binding = "DB"
 database_name = "kahk_orders"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "683daa6a-5e96-4104-ad37-c21c2455c6ba"
 
 [vars]
 ADMIN_USER = "kahk"
-VAPID_PUBLIC = "REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY"
+VAPID_PUBLIC = "BDCSAe3pyE2W_w3GXSny4taErJ640N-YgstxRSE4TTmzkA0LuO6eNjzFNBz1fo8jSnoyXHxDtH-AxiLcd_ZhlTo"
+# Contact address used for Web Push; set this to the deployer's own address.
 VAPID_SUB = "mailto:you@example.com"
 
 # سيcretات لازم تتحط قبل أول استخدام — مش هنا في الملف:
