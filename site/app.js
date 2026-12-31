@@ -15,34 +15,44 @@
 
   /* ---------- بناء كروت الأصناف ---------- */
   var grid = $("#menuGrid");
-  C.products.forEach(function (p, i) {
-    selected[p.id] = 0; // الكيلو هو الافتراضي
-    var card = document.createElement("article");
-    card.className = "card reveal";
-    card.style.transitionDelay = (i * 70) + "ms";
+  var revealObs = null;
 
-    var chips = C.sizes.map(function (s, si) {
-      var pr = priceOf(p, si), sv = saveOf(p, si);
-      return '<button class="chip' + (si === 0 ? " is-on" : "") + '" type="button" data-pid="' + p.id +
-        '" data-size="' + si + '" aria-pressed="' + (si === 0) + '">' +
-        "<span>" + s.label + "</span><b>" + money(pr) + " ج</b>" +
-        (sv > 0 ? "<i>وفّر " + money(sv) + "</i>" : "") + "</button>";
-    }).join("");
+  /* الكروت بتتبني من جديد لما الأسعار تتغير، فالاختيار والعدد اللي في السلة بيفضلوا زي ما هما. */
+  function buildCards() {
+    grid.innerHTML = "";
+    C.products.forEach(function (p, i) {
+      if (!(p.id in selected)) selected[p.id] = 0; // الكيلو هو الافتراضي
+      var card = document.createElement("article");
+      card.className = "card reveal";
+      card.style.transitionDelay = (i * 70) + "ms";
 
-    card.innerHTML =
-      '<div class="card-top">' +
-        '<span class="mono">' + (p.letter || p.name.charAt(0)) + "</span>" +
-        '<div class="card-price"><b data-price="' + p.id + '">' + money(p.pricePerKg * C.sizes[0].kg) +
-        '</b> <span data-pricelabel="' + p.id + '">ج للكيلو</span></div>' +
-      "</div>" +
-      '<div class="card-head"><h3>' + p.name + "</h3>" +
-      '<p class="card-desc">' + p.desc + "</p></div>" +
-      '<div class="chips" role="group" aria-label="اختار الوزن">' + chips + "</div>" +
-      '<button class="add" type="button" data-add="' + p.id + '">' +
-        '<span>أضف للسلة</span><b data-addprice="' + p.id + '">' + money(p.pricePerKg) + " ج</b></button>";
+      var chips = C.sizes.map(function (s, si) {
+        var pr = priceOf(p, si), sv = saveOf(p, si);
+        return '<button class="chip' + (si === selected[p.id] ? " is-on" : "") + '" type="button" data-pid="' + p.id +
+          '" data-size="' + si + '" aria-pressed="' + (si === selected[p.id]) + '">' +
+          "<span>" + s.label + "</span><b>" + money(pr) + " ج</b>" +
+          (sv > 0 ? "<i>وفّر " + money(sv) + "</i>" : "") + "</button>";
+      }).join("");
 
-    grid.appendChild(card);
-  });
+      card.innerHTML =
+        '<div class="card-top">' +
+          '<span class="mono">' + (p.letter || p.name.charAt(0)) + "</span>" +
+          '<div class="card-price"><b data-price="' + p.id + '">' + money(p.pricePerKg) +
+          '</b> <span data-pricelabel="' + p.id + '">ج للكيلو</span></div>' +
+        "</div>" +
+        '<div class="card-head"><h3>' + p.name + "</h3>" +
+        '<p class="card-desc">' + p.desc + "</p></div>" +
+        '<div class="chips" role="group" aria-label="اختار الوزن">' + chips + "</div>" +
+        '<button class="add" type="button" data-add="' + p.id + '">' +
+          '<span>أضف للسلة</span><b data-addprice="' + p.id + '">' + money(priceOf(p, selected[p.id])) + " ج</b></button>";
+
+      grid.appendChild(card);
+      if (revealObs) revealObs.observe(card);
+      else if (reduce) card.classList.add("in");
+    });
+  }
+
+  buildCards();
 
   /* ---------- الخصم ---------- */
   function pctFor(kg) {
@@ -147,8 +157,8 @@
       discRow.hidden = !(n && pct);
       if (pct) {
         var tier = C.tiers.filter(function (t) { return t.pct === pct; })[0];
-        var size = C.sizes.filter(function (s) { return s.kg === tier.kg; })[0];
-        discLabel.textContent = "خصم " + arDigits(pct) + "٪ (" + (size ? size.label : tier.kg + " كيلو") + " وأكثر)";
+        var size = tier ? C.sizes.filter(function (s) { return s.kg === tier.kg; })[0] : null;
+        discLabel.textContent = "خصم " + arDigits(pct) + "٪ (" + (size ? size.label : (tier ? tier.kg + " كيلو" : "")) + " وأكثر)";
         discVal.textContent = "− " + money(d) + " ج";
       }
     }
@@ -235,7 +245,7 @@
   }
 
   /* ---------- جدول الخصم ---------- */
-  (function () {
+  function renderTiers() {
     var box = $("#tiers");
     if (!box) return;
     box.innerHTML = '<p class="tiers-h">الخصم بيتحسب على إجمالي وزن السلة</p><div class="tiers-grid">' +
@@ -243,14 +253,15 @@
         var s = C.sizes.filter(function (x) { return x.kg === t.kg; })[0];
         return '<div class="tier"><b>' + (s ? s.label : t.kg + " كيلو") + "</b><span>خصم " + arDigits(t.pct) + "٪</span></div>";
       }).join("") + "</div>";
-  })();
+  }
+  renderTiers();
 
   /* ---------- ظهور العناصر ---------- */
   if ("IntersectionObserver" in window && !reduce) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    revealObs = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); revealObs.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    $$(".reveal").forEach(function (el) { io.observe(el); });
+    $$(".reveal").forEach(function (el) { revealObs.observe(el); });
   } else {
     $$(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
@@ -508,5 +519,52 @@
   wireShot("#shotVoda", "vodafone", "#prevVoda", "#eShotVoda", "vodafone");
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !coEl.hidden) coClose(); });
 
+  /* ---------- الأسعار من الداشبورد ---------- */
+  /* الترتيب: أسعار config.js أولاً (عشان الصفحة تترسم على طول)، بعدين آخر أسعار
+     محفوظة على الجهاز، بعدين اللي جاية من الـ API. لو الـ API وقع أو اتأخر
+     الصفحة بتفضل شغالة بآخر أسعار معروفة. */
+  var CATALOG_KEY = "kahk-catalog-v1";
+
+  function applyCatalog(cat) {
+    if (!cat || !cat.products || !cat.products.length) return;
+    var byId = {};
+    cat.products.forEach(function (p) { if (p && p.id) byId[p.id] = Number(p.pricePerKg); });
+    var tiers = (cat.tiers || []).filter(function (t) {
+      return t && Number(t.kg) > 0 && Number(t.pct) >= 0 && Number(t.pct) < 100;
+    }).map(function (t) { return { kg: Number(t.kg), pct: Number(t.pct) }; });
+    if (!tiers.length) return;
+
+    C.products.forEach(function (p) {
+      var price = byId[p.id];
+      if (price > 0) p.pricePerKg = price;
+    });
+    C.tiers = tiers.sort(function (a, b) { return a.kg - b.kg; });
+
+    buildCards();
+    renderTiers();
+    render();
+  }
+
+  function loadCatalog() {
+    if (!C.apiUrl) return;
+    try {
+      var cached = localStorage.getItem(CATALOG_KEY);
+      if (cached) applyCatalog(JSON.parse(cached));
+    } catch (e) {}
+
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+    fetch(String(C.apiUrl).replace(/\/+$/, "") + "/api/catalog", { signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (j) {
+        clearTimeout(to);
+        if (!j || !j.ok) return;
+        try { localStorage.setItem(CATALOG_KEY, JSON.stringify(j)); } catch (e) {}
+        applyCatalog(j);
+      })
+      .catch(function () { clearTimeout(to); });
+  }
+
   render();
+  loadCatalog();
 })();

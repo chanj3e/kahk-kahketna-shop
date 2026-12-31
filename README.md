@@ -66,9 +66,18 @@ Then set `apiUrl: "http://127.0.0.1:8787"` in `config.js` and add `http://127.0.
 
 ## Configure
 
-Everything the shop shows lives in `config.js`: brand, WhatsApp number, Vodafone Cash number,
-InstaPay handle and payment link, products with their price per kilo, the available weights
-(`sizes`) and the discount tiers (`tiers`, as `{ kg, pct }` on the total cart weight).
+Shop identity lives in `config.js`: brand, WhatsApp number, Vodafone Cash number, InstaPay handle and
+payment link, product names and descriptions, the available weights (`sizes`), and the default
+per-kilo prices (`pricePerKg`) with the default discount tiers (`tiers`, as `{ kg, pct }` on the
+total cart weight).
+
+Prices and discounts are changed by the owner from the dashboard, in the "الأسعار" tab, and stored
+in D1: one price per kilo for each product and one discount percentage for each weight. The shop
+reads them from `GET /api/catalog` on load and recomputes every weight's price from the current
+per-kilo price and the current discount for that weight, so a change shows up without a deploy.
+`config.js` keeps the same values as a fallback: if the API is slow or down the page still renders
+at the last prices it knows, which are the ones in `config.js` or the last catalog saved in the
+visitor's browser.
 
 ## Deploy
 
