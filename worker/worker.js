@@ -187,6 +187,62 @@ async function getShot(req, env, h, id) {
 }
 
 
+/* ================= الأسعار ================= */
+/* المتجر بيقرا الأسعار من هنا، فالتعديل من الداشبورد بيظهر من غير نشر.
+   القراءة مفتوحة زي إنشاء الطلب؛ الكتابة بجلسة الأدمن بس. */
+async function catalog(env, h) {
+  const products = await env.DB.prepare("SELECT id, name, price_per_kg FROM products ORDER BY position, id").all();
+  const tiers = await env.DB.prepare("SELECT kg, pct FROM tiers ORDER BY kg").all();
+  return json({
+    ok: true,
+    products: (products.results || []).map((r) => ({ id: r.id, name: r.name, pricePerKg: Number(r.price_per_kg) })),
+    tiers: (tiers.results || []).map((r) => ({ kg: Number(r.kg), pct: Number(r.pct) }))
+  }, 200, h);
+}
+
+async function savePricing(req, env, h) {
+  if (!(await authed(req, env))) return json({ error: "auth" }, 401, h);
+  let body;
+  try { body = await req.json(); } catch (e) { return json({ error: "bad_json" }, 400, h); }
+
+  const sentProducts = Array.isArray(body.products) ? body.products : [];
+  const sentTiers = Array.isArray(body.tiers) ? body.tiers : [];
+  if (!sentProducts.length) return json({ error: "products" }, 400, h);
+  if (!sentTiers.length) return json({ error: "tiers" }, 400, h);
+
+  const priceRows = [];
+  for (const p of sentProducts) {
+    const id = clean(p && p.id, 40);
+    const price = Number(p && p.pricePerKg);
+    if (!/^[a-z0-9-]+$/.test(id)) return json({ error: "product_id" }, 400, h);
+    if (!Number.isFinite(price) || price <= 0 || price > 100000) return json({ error: "price" }, 400, h);
+    priceRows.push({ id: id, price: Math.round(price * 100) / 100 });
+  }
+  const tierRows = [];
+  for (const t of sentTiers) {
+    const kg = Number(t && t.kg);
+    const pct = Number(t && t.pct);
+    if (!Number.isFinite(kg) || kg <= 0 || kg > 200) return json({ error: "tier_kg" }, 400, h);
+    if (!Number.isFinite(pct) || pct < 0 || pct > 90) return json({ error: "tier_pct" }, 400, h);
+    tierRows.push({ kg: kg, pct: Math.round(pct * 100) / 100 });
+  }
+
+  const ts = Date.now();
+  const stmts = priceRows.map((r) =>
+    env.DB.prepare("UPDATE products SET price_per_kg = ?, updated = ? WHERE id = ?").bind(r.price, ts, r.id));
+  tierRows.forEach((r) => stmts.push(
+    env.DB.prepare("UPDATE tiers SET pct = ?, updated = ? WHERE kg = ?").bind(r.pct, ts, r.kg)));
+  const results = await env.DB.batch(stmts);
+
+  /* صنف أو وزن مش موجود في الداتابيز بيعدي من غير ما يتعدل، فبنرجع خطأ
+     بدل ما نقول "اتحفظ" والتغيير ناقص. */
+  const missed = (results || []).filter((r) => !r || !r.meta || Number(r.meta.changes) !== 1).length;
+  if (missed) return json({ error: "unknown_row", missed: missed }, 409, h);
+
+  return catalog(env, h);
+}
+
+
 /* ================= إشعارات الموبايل (Web Push من غير محتوى) ================= */
 
 const SW_JS = `
@@ -323,6 +379,8 @@ export default {
       if (url.pathname === "/api/logout" && req.method === "POST")
         return json({ ok: true }, 200, { ...h, "set-cookie": setCookie("", 0) });
       if (url.pathname === "/api/orders" && req.method === "GET") return await listOrders(req, env, h);
+      if (url.pathname === "/api/catalog" && req.method === "GET") return await catalog(env, h);
+      if (url.pathname === "/api/admin/pricing" && req.method === "POST") return await savePricing(req, env, h);
       const m = url.pathname.match(/^\/api\/orders\/([A-Za-z0-9_-]+)(\/status|\/shot)?$/);
       if (m && m[2] === "/status" && req.method === "POST") return await setStatus(req, env, h, m[1]);
       if (m && m[2] === "/shot" && req.method === "GET") return await getShot(req, env, h, m[1]);
